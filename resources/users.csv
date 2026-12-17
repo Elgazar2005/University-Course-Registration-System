@@ -1,0 +1,2 @@
+userId,fullName,email,passwordHash,role
+REG001,Registrar User,registrar@university.com,fA29UPHdplfGv0phCECM9w==:NwVRpZkcEVILohAW+PkcJIYsD/oxgyxtdOjWBqvoYLk=,REGISTRAR
