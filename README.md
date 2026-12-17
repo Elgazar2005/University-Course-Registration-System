@@ -1,18 +1,78 @@
-## Getting Started
+# University Course Registration System
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+## Project Overview
 
-## Folder Structure
+A Java-based University Course Registration System developed using Object-Oriented Programming (OOP) principles.
 
-The workspace contains two folders by default, where:
+The system allows students to browse available courses, register for sections, drop enrollments, and view their weekly timetables. Registrars can manage courses, sections, and semester registration settings.
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+## Project Features
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+### Student
+- Browse available courses.
+- View course details and prerequisites.
+- Register for course sections.
+- Drop course enrollments.
+- View weekly timetable.
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
+### Registrar
+- Manage course catalog.
+- Manage course sections.
+- Manage section capacities and schedules.
+- Configure semester registration dates.
 
-## Dependency Management
+## Technology Stack
 
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+- Java (JDK 21)
+- Java Swing
+- Object-Oriented Programming (OOP)
+- Git & GitHub
+
+## UI Complexity
+
+**Intermediate Desktop GUI**
+
+The system will use Java Swing to provide interactive dashboards, forms, tables, and dialogs for students and registrars.
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   └── App.java
+├── model/
+├── service/
+└── ui/
+    ├── LoginFrame.java
+    ├── student/
+    └── registrar/
+```
+
+## How to Run
+
+1. Install JDK 21 or a compatible version.
+2. Clone this repository.
+3. Open the project in Visual Studio Code.
+4. Compile the Java source files:
+
+```powershell
+javac -d bin (Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+```
+
+5. Run the application:
+
+```powershell
+java -cp bin app.App
+```
+
+## Team Members
+
+- Omar Ahmed Elgazar
+- Malak Mohamed Metwally
+- Laila Mohamed Aldweek
+- Shaza Kazem
+
+## Project Status
+
+Phase 2 – Design and Implementation.
+
