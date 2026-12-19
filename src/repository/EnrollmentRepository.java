@@ -184,4 +184,24 @@ public class EnrollmentRepository {
         throw new IOException(
                 "Section not found: " + sectionId);
     }
+    public void update(Enrollment enrollment) throws IOException {
+
+    if (enrollment == null) {
+        throw new IllegalArgumentException(
+                "Enrollment is required."
+        );
+    }
+
+    boolean updated = fileManager.updateRecord(
+            "enrollmentId",
+            enrollment.getEnrollmentId(),
+            toRecord(enrollment)
+    );
+
+    if (!updated) {
+        throw new IllegalArgumentException(
+                "Enrollment not found."
+        );
+    }
+}
 }

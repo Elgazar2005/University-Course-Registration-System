@@ -1,2 +1,3 @@
 userId,fullName,email,passwordHash,role
 REG001,Registrar User,registrar@university.com,fA29UPHdplfGv0phCECM9w==:NwVRpZkcEVILohAW+PkcJIYsD/oxgyxtdOjWBqvoYLk=,REGISTRAR
+20240001,Ahmed Mohamed Ali,ahmed2024@university.com,1btpnpG5lr+ykskBOFsDMQ==:dyerHEhY6cpRNu64MB4QKSjrAt96MOhOYULX2S/O5MA=,STUDENT

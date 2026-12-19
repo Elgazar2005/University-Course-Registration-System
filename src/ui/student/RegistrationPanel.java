@@ -16,7 +16,7 @@ public class RegistrationPanel extends JPanel {
 
     private Student student;
     private RegistrationService registrationService;
-    private ArrayList<Section> sections;
+    private ArrayList<Section> sections;        
 
     private JTable sectionsTable;
     private JTable enrollmentsTable;
