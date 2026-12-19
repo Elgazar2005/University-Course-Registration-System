@@ -11,8 +11,10 @@ import model.Registrar;
 import service.AuthenticationService;
 import service.PasswordHasher;
 
-import repository.UserRepository;
 import ui.LoginFrame;
+import ui.registrar.RegistrarDashboard;
+
+import repository.UserRepository;
 
 import java.io.IOException;
 
@@ -30,12 +32,7 @@ public class App {
 
                 createInitialRegistrar();
 
-                LoginFrame loginFrame = new LoginFrame(
-                        authenticationService,
-                        App::openDashboard
-                );
-
-                loginFrame.setVisible(true);
+                showLoginFrame(authenticationService);
 
             } catch (Exception exception) {
 
@@ -50,6 +47,17 @@ public class App {
                 exception.printStackTrace();
             }
         });
+    }
+
+    private static void showLoginFrame(
+            AuthenticationService authenticationService) {
+
+        LoginFrame loginFrame = new LoginFrame(
+                authenticationService,
+                user -> openDashboard(user, authenticationService)
+        );
+
+        loginFrame.setVisible(true);
     }
 
     private static void createInitialRegistrar() throws IOException {
@@ -80,22 +88,26 @@ public class App {
         userRepository.save(registrar);
     }
 
-    private static void openDashboard(User user) {
+    private static void openDashboard(
+            User user,
+            AuthenticationService authenticationService) {
 
         if (user instanceof Student) {
 
             JOptionPane.showMessageDialog(
                     null,
-                    "Student login successful.\n"
-                            + "Dashboard integration is pending."
+                    "Student dashboard is not ready yet."
             );
+
+            showLoginFrame(authenticationService);
 
         } else if (user instanceof Registrar) {
 
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Registrar login successful.\n"
-                            + "Dashboard integration is pending."
+            Registrar registrar = (Registrar) user;
+
+            new RegistrarDashboard(
+                    registrar,
+                    () -> showLoginFrame(authenticationService)
             );
         }
     }
