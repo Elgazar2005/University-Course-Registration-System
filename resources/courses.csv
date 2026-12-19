@@ -1,1 +1,5 @@
 courseId,courseCode,title,credits
+C001,CS101,Introduction to Computer Science,3
+C002,CS102,Programming Fundamentals,3
+C003,CS103,Object Oriented Programming,2
+C004,CS104,Data Structures and Algorithms,3

@@ -2,21 +2,48 @@
 package ui.registrar;
 
 import model.Registrar;
+import model.Course;
+import model.Semester;
+import model.Section;
+
+import service.AuthenticationService;
+import service.AcademicDataService;
+import service.RegistrationService;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
 
 public class RegistrarDashboard extends JFrame {
 
     private final Registrar registrar;
     private final Runnable onLogout;
 
+    private final AuthenticationService authenticationService;
+    private final AcademicDataService academicDataService;
+    private final RegistrationService registrationService;
+
+    private final ArrayList<Section> sections;
+    private final ArrayList<Course> courses;
+    private final ArrayList<Semester> semesters;
+
     public RegistrarDashboard(
             Registrar registrar,
-            Runnable onLogout) {
+            Runnable onLogout,
+            AuthenticationService authenticationService,
+            AcademicDataService academicDataService,
+            RegistrationService registrationService) {
 
         this.registrar = registrar;
         this.onLogout = onLogout;
+        this.authenticationService = authenticationService;
+
+        this.academicDataService = academicDataService;
+        this.registrationService = registrationService;
+
+        this.courses = academicDataService.getCourses();
+        this.semesters = academicDataService.getSemesters();
+        this.sections = academicDataService.getSections();
 
         initializeUI();
     }
@@ -29,10 +56,8 @@ public class RegistrarDashboard extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        // Main layout
         setLayout(new BorderLayout());
 
-        // Header
         JPanel headerPanel = new JPanel(new BorderLayout());
 
         headerPanel.setBorder(
@@ -45,19 +70,15 @@ public class RegistrarDashboard extends JFrame {
 
         titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
 
-        // Welcome message
         JLabel welcomeLabel = new JLabel(
                 "Welcome, " + registrar.getFullName()
         );
 
         welcomeLabel.setFont(new Font("Arial", Font.PLAIN, 14));
 
-        // Logout button
         JButton logoutButton = new JButton("Logout");
-
         logoutButton.addActionListener(e -> handleLogout());
 
-        // Right side header
         JPanel rightPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT, 15, 0)
         );
@@ -70,7 +91,6 @@ public class RegistrarDashboard extends JFrame {
 
         add(headerPanel, BorderLayout.NORTH);
 
-        // Dashboard tabs
         JTabbedPane tabbedPane = new JTabbedPane();
 
         tabbedPane.addTab(
@@ -80,12 +100,22 @@ public class RegistrarDashboard extends JFrame {
 
         tabbedPane.addTab(
                 "Sections",
-                createPlaceholderPanel("Section Management")
+                new SectionManagementPanel(
+                        sections,
+                        courses,
+                        semesters,
+                        registrationService
+                )
         );
 
         tabbedPane.addTab(
                 "Semesters",
                 new SemesterManagementPanel()
+        );
+
+        tabbedPane.addTab(
+                "Student Accounts",
+                new StudentAccountPanel(authenticationService)
         );
 
         add(tabbedPane, BorderLayout.CENTER);
@@ -110,21 +140,5 @@ public class RegistrarDashboard extends JFrame {
                 onLogout.run();
             }
         }
-    }
-
-    private JPanel createPlaceholderPanel(String title) {
-
-        JPanel panel = new JPanel(new BorderLayout());
-
-        JLabel label = new JLabel(
-                title + " - Coming Soon",
-                SwingConstants.CENTER
-        );
-
-        label.setFont(new Font("Arial", Font.BOLD, 18));
-
-        panel.add(label, BorderLayout.CENTER);
-
-        return panel;
     }
 }

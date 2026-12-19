@@ -1,3 +1,4 @@
+
 package repository.csv;
 
 import java.io.BufferedReader;
@@ -8,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -66,6 +68,7 @@ public class CSVFileManager {
         readAll();
     }
 
+    // Read all records from the CSV file.
     public List<List<String>> readAll() throws IOException {
 
         if (!Files.exists(filePath)) {
@@ -112,30 +115,28 @@ public class CSVFileManager {
         return records;
     }
 
+    // Append a new record to the CSV file.
+    public void append(List<String> values) throws IOException {
 
-public void append(List<String> values) throws IOException {
+        if (values == null || values.size() != headers.size()) {
+            throw new IllegalArgumentException(
+                    "Record must contain exactly " + headers.size() + " values.");
+        }
 
-    if (values == null || values.size() != headers.size()) {
-        throw new IllegalArgumentException(
-                "Record must contain exactly " + headers.size() + " values.");
-    }
+        if (values.equals(headers)) {
+            throw new IllegalArgumentException(
+                    "CSV header cannot be appended as a data record.");
+        }
 
-    if (values.equals(headers)) {
-        throw new IllegalArgumentException(
-                "CSV header cannot be appended as a data record.");
-    }
+        initialize();
 
-    initialize();
-
-    // Ensure the previous record ends with a new line.
-    if (Files.size(filePath) > 0) {
-
-        try (var reader = Files.newBufferedReader(
-                filePath, StandardCharsets.UTF_8)) {
+        // Ensure the previous record ends with a new line.
+        if (Files.size(filePath) > 0) {
 
             long lastCharacter = Files.size(filePath) - 1;
 
             try (var channel = Files.newByteChannel(filePath)) {
+
                 channel.position(lastCharacter);
 
                 java.nio.ByteBuffer buffer =
@@ -156,19 +157,181 @@ public void append(List<String> values) throws IOException {
                 }
             }
         }
+
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                filePath,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND)) {
+
+            writeRecord(writer, values);
+        }
     }
 
-    try (BufferedWriter writer = Files.newBufferedWriter(
-            filePath,
-            StandardCharsets.UTF_8,
-            StandardOpenOption.CREATE,
-            StandardOpenOption.APPEND)) {
+    // Update an existing record using a unique column value.
+    public boolean updateRecord(
+            String keyColumn,
+            String keyValue,
+            List<String> updatedValues) throws IOException {
 
-        writeRecord(writer, values);
+        int keyIndex = headers.indexOf(keyColumn);
+
+        if (keyIndex == -1) {
+            throw new IllegalArgumentException(
+                    "Column not found: " + keyColumn);
+        }
+
+        if (keyValue == null || updatedValues == null
+                || updatedValues.size() != headers.size()
+                || updatedValues.equals(headers)) {
+            throw new IllegalArgumentException(
+                    "Invalid update values.");
+        }
+
+        List<List<String>> records = readAll();
+
+        int matchedIndex = -1;
+
+        for (int i = 0; i < records.size(); i++) {
+
+            if (records.get(i).get(keyIndex).equals(keyValue)) {
+
+                if (matchedIndex != -1) {
+                    throw new IOException(
+                            "Duplicate key found: " + keyValue);
+                }
+
+                matchedIndex = i;
+            }
+        }
+
+        if (matchedIndex == -1) {
+            return false;
+        }
+
+        records.set(matchedIndex, List.copyOf(updatedValues));
+
+        Path tempFile = Files.createTempFile(
+                filePath.getParent(), "csv-update-", ".tmp");
+
+        try {
+
+            try (BufferedWriter writer = Files.newBufferedWriter(
+                    tempFile, StandardCharsets.UTF_8)) {
+
+                writeRecord(writer, headers);
+
+                for (List<String> record : records) {
+                    writeRecord(writer, record);
+                }
+            }
+
+            try {
+                Files.move(
+                        tempFile,
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+
+                Files.move(
+                        tempFile,
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+            }
+
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+
+        return true;
     }
-}
+    
 
 
+    // Delete an existing record using a unique column value.
+    public boolean deleteRecord(
+            String keyColumn,
+            String keyValue) throws IOException {
+
+        int keyIndex = headers.indexOf(keyColumn);
+
+        if (keyIndex == -1) {
+            throw new IllegalArgumentException(
+                    "Column not found: " + keyColumn);
+        }
+
+        if (keyValue == null) {
+            throw new IllegalArgumentException(
+                    "Key value cannot be null.");
+        }
+
+        List<List<String>> records = readAll();
+
+        int matchedIndex = -1;
+
+        for (int i = 0; i < records.size(); i++) {
+
+            if (records.get(i).get(keyIndex).equals(keyValue)) {
+
+                if (matchedIndex != -1) {
+                    throw new IOException(
+                            "Duplicate key found: " + keyValue);
+                }
+
+                matchedIndex = i;
+            }
+        }
+
+        if (matchedIndex == -1) {
+            return false;
+        }
+
+        records.remove(matchedIndex);
+
+        Path tempFile = Files.createTempFile(
+                filePath.getParent(), "csv-delete-", ".tmp");
+
+        try {
+
+            try (BufferedWriter writer = Files.newBufferedWriter(
+                    tempFile, StandardCharsets.UTF_8)) {
+
+                writeRecord(writer, headers);
+
+                for (List<String> record : records) {
+                    writeRecord(writer, record);
+                }
+            }
+
+            try {
+                Files.move(
+                        tempFile,
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE
+                );
+
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+
+                Files.move(
+                        tempFile,
+                        filePath,
+                        StandardCopyOption.REPLACE_EXISTING
+                );
+            }
+
+        } finally {
+            Files.deleteIfExists(tempFile);
+        }
+
+        return true;
+    }
+
+    // Write one CSV record.
     private void writeRecord(
             BufferedWriter writer,
             List<String> values) throws IOException {
@@ -197,6 +360,8 @@ public void append(List<String> values) throws IOException {
 
         writer.newLine();
     }
+
+    // Read one CSV record.
     private List<String> readRecord(BufferedReader reader) throws IOException {
 
         List<String> values = new ArrayList<>();
@@ -308,6 +473,8 @@ public void append(List<String> values) throws IOException {
         values.add(value.toString());
         return values;
     }
+
+    // Handle Windows and Unix line endings.
     private void consumeLineFeed(BufferedReader reader) throws IOException {
 
         reader.mark(1);

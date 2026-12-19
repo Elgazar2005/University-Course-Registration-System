@@ -5,16 +5,28 @@ import model.Section;
 import model.Enrollment;
 import model.MeetingSlot;
 
+import repository.EnrollmentRepository;
+import java.io.IOException;
+
 import java.util.ArrayList;
 import java.time.LocalDate;
 
 public class RegistrationService {
 
     private ArrayList<Enrollment> enrollments;
+    private EnrollmentRepository enrollmentRepository;
 
     public RegistrationService() {
         this.enrollments = new ArrayList<>();
+        this.enrollmentRepository = new EnrollmentRepository();
     }
+    public void initialize(ArrayList<Section> sections)
+        throws IOException {
+
+    enrollmentRepository.initialize();
+
+    enrollments = enrollmentRepository.findAll(sections);
+}
 
     public int countEnrolledStudents(Section section) {
 
@@ -130,9 +142,17 @@ public class RegistrationService {
             }
         }
 
-        enrollments.add(enrollment);
+try {
+    enrollmentRepository.save(enrollment);
+    enrollments.add(enrollment);
 
-        return enrollment;
+} catch (IOException e) {
+    throw new IllegalStateException(
+            "Unable to save enrollment.", e
+    );
+}
+
+return enrollment;
     }
 
     public void dropCourse(Student student,
@@ -160,6 +180,15 @@ public class RegistrationService {
         }
 
         enrollment.drop(today);
+
+try {
+    enrollmentRepository.update(enrollment);
+
+} catch (IOException e) {
+    throw new IllegalStateException(
+            "Unable to update enrollment.", e
+    );
+}
     }
 
     public ArrayList<Enrollment> getStudentEnrollments(

@@ -1,4 +1,3 @@
-
 package app;
 
 import javax.swing.SwingUtilities;
@@ -7,16 +6,21 @@ import javax.swing.JOptionPane;
 import model.User;
 import model.Student;
 import model.Registrar;
+import model.Section;
 
 import service.AuthenticationService;
 import service.PasswordHasher;
+import service.AcademicDataService;
+import service.RegistrationService;
 
 import ui.LoginFrame;
 import ui.registrar.RegistrarDashboard;
+import ui.student.StudentDashboard;
 
 import repository.UserRepository;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class App {
 
@@ -32,7 +36,26 @@ public class App {
 
                 createInitialRegistrar();
 
-                showLoginFrame(authenticationService);
+                // Load shared academic data
+                AcademicDataService academicDataService =
+                        new AcademicDataService();
+
+                academicDataService.initialize();
+
+                ArrayList<Section> sections =
+                        academicDataService.getSections();
+
+                // Create and initialize shared registration service
+                RegistrationService registrationService =
+                        new RegistrationService();
+
+                registrationService.initialize(sections);
+
+                showLoginFrame(
+                        authenticationService,
+                        academicDataService,
+                        registrationService
+                );
 
             } catch (Exception exception) {
 
@@ -50,17 +73,25 @@ public class App {
     }
 
     private static void showLoginFrame(
-            AuthenticationService authenticationService) {
+            AuthenticationService authenticationService,
+            AcademicDataService academicDataService,
+            RegistrationService registrationService) {
 
         LoginFrame loginFrame = new LoginFrame(
                 authenticationService,
-                user -> openDashboard(user, authenticationService)
+                user -> openDashboard(
+                        user,
+                        authenticationService,
+                        academicDataService,
+                        registrationService
+                )
         );
 
         loginFrame.setVisible(true);
     }
 
-    private static void createInitialRegistrar() throws IOException {
+    private static void createInitialRegistrar()
+            throws IOException {
 
         UserRepository userRepository = new UserRepository();
 
@@ -90,16 +121,22 @@ public class App {
 
     private static void openDashboard(
             User user,
-            AuthenticationService authenticationService) {
+            AuthenticationService authenticationService,
+            AcademicDataService academicDataService,
+            RegistrationService registrationService) {
 
         if (user instanceof Student) {
 
-            JOptionPane.showMessageDialog(
-                    null,
-                    "Student dashboard is not ready yet."
-            );
+            Student student = (Student) user;
 
-            showLoginFrame(authenticationService);
+            StudentDashboard studentDashboard =
+                    new StudentDashboard(
+                            student,
+                            registrationService,
+                            academicDataService.getSections()
+                    );
+
+            studentDashboard.setVisible(true);
 
         } else if (user instanceof Registrar) {
 
@@ -107,7 +144,14 @@ public class App {
 
             new RegistrarDashboard(
                     registrar,
-                    () -> showLoginFrame(authenticationService)
+                    () -> showLoginFrame(
+                            authenticationService,
+                            academicDataService,
+                            registrationService
+                    ),
+                    authenticationService,
+                    academicDataService,
+                    registrationService
             );
         }
     }

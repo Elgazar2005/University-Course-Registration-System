@@ -48,7 +48,7 @@ public class TimetablePanel extends JPanel {
                 if (Files.exists(p)) {
                     for (String line : Files.readAllLines(p, StandardCharsets.UTF_8)) {
                         String[] c = line.split(",", -1);
-                        if (c.length >= 4 && c[1].equals(studentId) && c[3].equalsIgnoreCase("Registered"))
+                        if (c.length >= 4 && c[1].equals(studentId) && c[3].equalsIgnoreCase("ENROLLED"))
                             visibleSectionIds.add(c[2]);
                     }
                 }
