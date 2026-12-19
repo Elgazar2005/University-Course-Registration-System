@@ -14,6 +14,7 @@ import java.time.LocalDate;
 public class RegistrationService {
 
     private ArrayList<Enrollment> enrollments;
+    public static final int MAX_CREDITS = 18;
     private EnrollmentRepository enrollmentRepository;
 
     public RegistrationService() {
@@ -58,8 +59,8 @@ public class RegistrationService {
 
             if (enrollment.isEnrolled()
                     && enrollment.getStudent().getUserId().equals(student.getUserId())
-                    && enrollment.getSection().getSectionId()
-                    .equals(section.getSectionId())) {
+                    && enrollment.getSection().getCourse().getCourseId().equals(section.getCourse().getCourseId())
+                    && enrollment.getSection().getSemester().getSemesterId().equals(section.getSemester().getSemesterId())) {
 
                 return true;
             }
@@ -98,7 +99,7 @@ public class RegistrationService {
         return false;
     }
 
-    public Enrollment registerCourse(String enrollmentId,
+    public synchronized Enrollment registerCourse(String enrollmentId,
                                      Student student,
                                      Section section) {
 
@@ -121,9 +122,28 @@ public class RegistrationService {
 
         if (isAlreadyRegistered(student, section)) {
             throw new IllegalStateException(
-                    "Section is already registered.");
+                    "Course is already registered in this semester.");
         }
 
+        try {
+            CourseCatalogService catalog = new CourseCatalogService();
+            for (String required : catalog.getPrerequisites(section.getCourse().getCourseId())) {
+                boolean passed = false;
+                for (model.CompletedCourse completed : catalog.getCompletedCourses(student.getUserId())) {
+                    if (completed.getCourseId().equals(required)) passed = true;
+                }
+                if (!passed) throw new IllegalStateException("Missing prerequisite: " + required);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to check prerequisites.", e);
+        }
+        int credits = section.getCourse().getCredits();
+        for (Enrollment existing : getStudentEnrollments(student)) {
+            if (existing.isEnrolled() && existing.getSection().getSemester().getSemesterId().equals(section.getSemester().getSemesterId())) {
+                credits += existing.getSection().getCourse().getCredits();
+            }
+        }
+        if (credits > MAX_CREDITS) throw new IllegalStateException("Maximum semester credits exceeded (" + MAX_CREDITS + ").");
         if (hasTimeConflict(student, section)) {
             throw new IllegalStateException(
                     "Timetable conflict detected.");
@@ -155,7 +175,7 @@ try {
 return enrollment;
     }
 
-    public void dropCourse(Student student,
+    public synchronized void dropCourse(Student student,
                            Enrollment enrollment) {
 
         LocalDate today = LocalDate.now();
@@ -179,10 +199,12 @@ return enrollment;
                     "Drop deadline has passed.");
         }
 
-        enrollment.drop(today);
-
+        Enrollment updated = new Enrollment(enrollment.getEnrollmentId(), enrollment.getStudent(), enrollment.getSection(), enrollment.getRegistrationDate());
+    if (!enrollment.isEnrolled()) throw new IllegalStateException("Enrollment is already dropped.");
+    updated.drop(today);
 try {
-    enrollmentRepository.update(enrollment);
+    enrollmentRepository.update(updated);
+    enrollment.drop(today);
 
 } catch (IOException e) {
     throw new IllegalStateException(

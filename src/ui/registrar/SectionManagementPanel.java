@@ -398,6 +398,10 @@ private void deleteSection() {
                     List.of("sectionId", "courseId", "semesterId", "capacity")
             );
 
+            if (!new TimetableService().getSlotsForSection(section.getSectionId()).isEmpty()) {
+                showError("Remove meeting times before deleting this section.");
+                return;
+            }
             boolean deleted = manager.deleteRecord(
                     "sectionId",
                     section.getSectionId()
@@ -521,6 +525,19 @@ private void manageMeetingTimes() {
         JPanel buttonsPanel = new JPanel(new GridLayout(1, 2, 10, 10));
 
         buttonsPanel.add(addMeetingButton);
+        JButton removeMeetingButton = new JButton("Remove Meeting");
+        buttonsPanel.add(removeMeetingButton);
+        removeMeetingButton.addActionListener(e -> {
+            try {
+                int row = meetingTable.getSelectedRow();
+                if (row < 0) throw new IllegalArgumentException("Select a meeting.");
+                if (registrationService.countEnrolledStudents(section) > 0) throw new IllegalArgumentException("Cannot change meetings while students are enrolled.");
+                MeetingSlot slot = timetableService.getSlotsForSection(section.getSectionId()).get(row);
+                timetableService.removeMeetingSlot(slot.getMeetingSlotId());
+                section.removeMeetingSlot(slot.getMeetingSlotId());
+                refreshMeetings.run();
+            } catch (Exception ex) { showError(ex.getMessage()); }
+        });
         buttonsPanel.add(closeButton);
 
         JPanel topPanel = new JPanel(new BorderLayout(10, 10));
@@ -556,7 +573,13 @@ private void manageMeetingTimes() {
                         endTime
                 );
 
+                for (Enrollment enrollment : registrationService.getAllEnrollments()) {
+                    if (enrollment.isEnrolled() && enrollment.getSection().getSectionId().equals(section.getSectionId())) {
+                        throw new IllegalArgumentException("Cannot change meeting times while students are enrolled.");
+                    }
+                }
                 timetableService.addMeetingSlot(slot);
+                section.addMeetingSlot(slot);
 
                 refreshMeetings.run();
 

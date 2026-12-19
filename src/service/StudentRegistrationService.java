@@ -36,6 +36,8 @@ public class StudentRegistrationService {
                     "All fields are required.");
         }
 
+        studentId = studentId.trim();
+        email = email.trim();
         // Check if student ID already exists
         if (userRepository.findById(studentId).isPresent()) {
             throw new IllegalArgumentException(

@@ -118,6 +118,15 @@ public class RegistrarDashboard extends JFrame {
                 new StudentAccountPanel(authenticationService)
         );
 
+        tabbedPane.addChangeListener(e -> {
+            if (tabbedPane.getSelectedIndex() == 1) {
+                try {
+                    academicDataService.initialize();
+                    registrationService.initialize(academicDataService.getSections());
+                    tabbedPane.setComponentAt(1, new SectionManagementPanel(academicDataService.getSections(), academicDataService.getCourses(), academicDataService.getSemesters(), registrationService));
+                } catch (Exception ex) { JOptionPane.showMessageDialog(this, ex.getMessage()); }
+            }
+        });
         add(tabbedPane, BorderLayout.CENTER);
 
         setVisible(true);

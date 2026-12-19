@@ -118,6 +118,9 @@ public class AcademicDataService {
                     capacity
             );
 
+            for (model.MeetingSlot slot : new TimetableService().getSlotsForSection(sectionId)) {
+                section.addMeetingSlot(slot);
+            }
             result.add(section);
         }
 

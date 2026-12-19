@@ -36,10 +36,14 @@ public class TimetableService {
         for (MeetingSlot existing : getAllMeetingSlots()) {
             if (existing.getMeetingSlotId().equals(slot.getMeetingSlotId()))
                 throw new IllegalArgumentException("Meeting slot ID already exists.");
-            if (!existing.getSectionId().equals(slot.getSectionId()) && existing.overlaps(slot))
-                throw new IllegalArgumentException("This meeting time overlaps another section.");
+            if (existing.getSectionId().equals(slot.getSectionId()) && existing.overlaps(slot))
+                throw new IllegalArgumentException("This meeting time overlaps a meeting in this section.");
         }
         slotsFile.append(toRow(slot));
+    }
+
+    public void removeMeetingSlot(String id) throws IOException {
+        slotsFile.deleteRecord("meetingSlotId", id);
     }
 
     public boolean hasConflict(List<MeetingSlot> first, List<MeetingSlot> second) {
@@ -55,7 +59,7 @@ public class TimetableService {
         List<String> lines = Files.readAllLines(enrollmentPath, StandardCharsets.UTF_8);
         for (int i = 1; i < lines.size(); i++) {
             String[] c = lines.get(i).split(",", -1);
-            if (c.length >= 4 && c[1].equals(studentId) && c[3].equalsIgnoreCase("Registered"))
+            if (c.length >= 4 && c[1].equals(studentId) && c[3].equalsIgnoreCase("ENROLLED"))
                 enrolledSections.add(c[2]);
         }
         List<MeetingSlot> proposed = getSlotsForSection(proposedSectionId);
