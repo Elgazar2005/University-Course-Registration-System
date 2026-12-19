@@ -1,3 +1,4 @@
 userId,fullName,email,passwordHash,role
 REG001,Registrar User,registrar@university.com,fA29UPHdplfGv0phCECM9w==:NwVRpZkcEVILohAW+PkcJIYsD/oxgyxtdOjWBqvoYLk=,REGISTRAR
 20240001,Ahmed Mohamed Ali,ahmed2024@university.com,1btpnpG5lr+ykskBOFsDMQ==:dyerHEhY6cpRNu64MB4QKSjrAt96MOhOYULX2S/O5MA=,STUDENT
+202400354,Omar Elgazar,omarelgazar@zewailcity.edu.eg,MzLLv2Kl9xYONROl7jVjcA==:vQmUe8wPOb7YVUu9qA6pmrTsI6VisF8O0brVeWFrpBA=,STUDENT

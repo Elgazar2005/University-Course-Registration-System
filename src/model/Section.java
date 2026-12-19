@@ -80,6 +80,12 @@ public class Section {
         meetingSlots.add(slot);
     }
 
+    public void removeMeetingSlot(String id) {
+        for (int i = 0; i < meetingSlots.size(); i++) {
+            if (meetingSlots.get(i).getMeetingSlotId().equals(id)) { meetingSlots.remove(i); return; }
+        }
+    }
+
     public boolean hasAvailableSeats(int enrolledStudents) {
         return enrolledStudents >= 0 && enrolledStudents < capacity;
     }

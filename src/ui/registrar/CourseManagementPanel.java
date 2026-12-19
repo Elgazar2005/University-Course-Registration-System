@@ -65,6 +65,19 @@ public class CourseManagementPanel extends JPanel {
         buttonsPanel.add(deleteButton);
         buttonsPanel.add(refreshButton);
         buttonsPanel.add(clearButton);
+        JButton prerequisiteButton = new JButton("Add Prerequisite");
+        buttonsPanel.add(prerequisiteButton);
+        prerequisiteButton.addActionListener(e -> {
+            try {
+                if (coursesTable.getSelectedRow() < 0) throw new IllegalArgumentException("Select a course.");
+                String id = courseIdField.getText().trim();
+                String required = JOptionPane.showInputDialog(this, "Prerequisite course ID:");
+                if (required != null) {
+                    courseService.addPrerequisite(id, required.trim());
+                    JOptionPane.showMessageDialog(this, "Prerequisite added.");
+                }
+            } catch (Exception ex) { showError(ex.getMessage()); }
+        });
 
         JPanel topPanel = new JPanel(new BorderLayout(10, 10));
         topPanel.add(formPanel, BorderLayout.CENTER);
@@ -251,6 +264,12 @@ public class CourseManagementPanel extends JPanel {
                 }
             }
 
+            for (Course c : courseService.getAllCourses()) {
+                if (courseService.getPrerequisites(c.getCourseId()).contains(courseId) || (c.getCourseId().equals(courseId) && !courseService.getPrerequisites(courseId).isEmpty())) throw new IllegalArgumentException("Course has prerequisite links.");
+            }
+            for (List<String> row : new CSVFileManager("completed_courses.csv", List.of("completedCourseId", "studentId", "courseId")).readAll()) {
+                if (row.get(2).equals(courseId)) throw new IllegalArgumentException("Course has completion records.");
+            }
             int confirmation = JOptionPane.showConfirmDialog(
                     this,
                     "Are you sure you want to delete this course?",

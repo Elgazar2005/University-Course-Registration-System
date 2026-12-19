@@ -68,7 +68,7 @@ public class MyCoursesPanel extends JPanel {
         loadCourses();
     }
 
-    private void loadCourses() {
+    public void loadCourses() {
 
         tableModel.setRowCount(0);
 

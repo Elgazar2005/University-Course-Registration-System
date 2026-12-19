@@ -22,13 +22,15 @@ import java.util.ArrayList;
 public class StudentDashboard extends JFrame {
 
     private final Student student;
+    private final Runnable onLogout;
     private final RegistrationService registrationService;
 private final ArrayList<Section> sections;
 
    public StudentDashboard(
         Student student,
         RegistrationService registrationService,
-        ArrayList<Section> sections) {
+        ArrayList<Section> sections, Runnable onLogout) {
+    this.onLogout = onLogout;
 
     this.student = student;
     this.registrationService = registrationService;
@@ -114,6 +116,12 @@ private final ArrayList<Section> sections;
                 new CompletedCoursesPanel(student.getUserId())
         );
 
+        tabbedPane.addChangeListener(e -> {
+            java.awt.Component selected = tabbedPane.getSelectedComponent();
+            if (selected instanceof MyCoursesPanel) ((MyCoursesPanel) selected).loadCourses();
+            if (selected instanceof TimetablePanel) ((TimetablePanel) selected).loadData();
+            if (selected instanceof RegistrationPanel) ((RegistrationPanel) selected).refreshTables();
+        });
         add(tabbedPane, BorderLayout.CENTER);
     }
 
@@ -145,6 +153,7 @@ private final ArrayList<Section> sections;
         if (choice == JOptionPane.YES_OPTION) {
 
             dispose();
+            if (onLogout != null) onLogout.run();
 
             JOptionPane.showMessageDialog(
                     null,

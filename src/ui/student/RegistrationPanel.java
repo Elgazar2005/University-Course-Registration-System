@@ -53,6 +53,9 @@ public class RegistrationPanel extends JPanel {
 
         String[] sectionColumns = {
             "Section ID",
+            "Course",
+            "Credits",
+            "Meeting times",
             "Semester",
             "Capacity",
             "Available Seats"
@@ -134,6 +137,12 @@ public class RegistrationPanel extends JPanel {
         });
     }
 
+    private String meetingTimes(Section section) {
+        String text = "";
+        for (model.MeetingSlot slot : section.getMeetingSlots()) text += slot.getDayOfWeek() + " " + slot.getStartTime() + "-" + slot.getEndTime() + "; ";
+        return text;
+    }
+
     private void refreshSections() {
 
         sectionsModel.setRowCount(0);
@@ -142,6 +151,9 @@ public class RegistrationPanel extends JPanel {
 
             Object[] row = {
                 section.getSectionId(),
+                section.getCourse().getCourseCode() + " - " + section.getCourse().getTitle(),
+                section.getCourse().getCredits(),
+                meetingTimes(section),
                 section.getSemester().getSemesterName(),
                 section.getCapacity(),
                 registrationService.getAvailableSeats(section)

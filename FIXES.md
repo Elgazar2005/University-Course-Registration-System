@@ -1,0 +1,8 @@
+# Fixes and verification
+Java 21. Open the project root in IntelliJ, mark src as Sources Root, run app.App with the project root as working directory. On Windows run RUN.bat, or run java -jar UniversityRegistration.jar from the project root.
+
+Changes: same-course duplicate checks within semester; prerequisite checks against completed courses; 18-credit default (requirements do not specify a number); load meeting slots from CSV; reject timetable overlaps; save drop before mutating memory; synchronized register/drop on shared service; reload academic data on login and registrar section tab; student logout returns to login; student tabs refresh; registration table includes course and meeting information; prerequisite add with circular-link validation; meeting removal and protection for enrolled sections; safer semester CSV writes and deletion guards.
+
+Compilation: all 32 application Java files compiled with JDK 21. RegressionTest: 11 checks passed on a disposable copy of CSV data. Original CSV data is preserved in delivery, including pre-existing duplicate active enrollment; remove the unwanted enrollment using Drop Course if appropriate. No prerequisite relationships are invented in delivery data. Test adds temporary relationships only. Tests depend on the supplied registration dates being open; adjust test fixture dates when running later.
+
+Limitations: no full GUI interaction test, load test, cross-process concurrency guarantee, or uptime verification. Prerequisite editing/removal and direct meeting editing are not complete (meeting remove/add supported). Existing UML documentation not updated. The 18-credit default is an assumption. Existing Java Swing and CSV infrastructure retained; no external dependencies.

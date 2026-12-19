@@ -125,6 +125,14 @@ public class App {
             AcademicDataService academicDataService,
             RegistrationService registrationService) {
 
+        try {
+            academicDataService.initialize();
+            registrationService.initialize(academicDataService.getSections());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Unable to reload academic data: " + e.getMessage());
+            showLoginFrame(authenticationService, academicDataService, registrationService);
+            return;
+        }
         if (user instanceof Student) {
 
             Student student = (Student) user;
@@ -133,7 +141,8 @@ public class App {
                     new StudentDashboard(
                             student,
                             registrationService,
-                            academicDataService.getSections()
+                            academicDataService.getSections(),
+                            () -> showLoginFrame(authenticationService, academicDataService, registrationService)
                     );
 
             studentDashboard.setVisible(true);

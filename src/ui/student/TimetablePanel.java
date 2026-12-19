@@ -34,7 +34,7 @@ public class TimetablePanel extends JPanel {
         loadData();
     }
 
-    private void loadData() {
+    public void loadData() {
         model.setRowCount(0);
         try {
             TimetableService service = new TimetableService();

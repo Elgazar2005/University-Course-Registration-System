@@ -77,8 +77,7 @@ public class SemesterManagementPanel extends JPanel {
             List<String> row = List.of(s.getSemesterId(), s.getSemesterName(), s.getStartDate().toString(),
                     s.getEndDate().toString(), s.getRegistrationStartDate().toString(),
                     s.getRegistrationEndDate().toString(), s.getDropDeadline().toString());
-            if (update) rows.set(found, row); else rows.add(row);
-            rewrite(rows); refreshTable(); clearForm();
+            if (update) csv.updateRecord("semesterId", s.getSemesterId(), row); else csv.append(row); refreshTable(); clearForm();
             JOptionPane.showMessageDialog(this, update ? "Semester updated." : "Semester added.");
         } catch (Exception ex) { showError(ex); }
     }
@@ -98,8 +97,7 @@ public class SemesterManagementPanel extends JPanel {
                 }
             }
             List<List<String>> rows = csv.readAll();
-            rows.removeIf(r -> r.get(0).equals(id));
-            rewrite(rows); refreshTable(); clearForm();
+            csv.deleteRecord("semesterId", id); refreshTable(); clearForm();
         } catch (Exception ex) { showError(ex); }
     }
     private void rewrite(List<List<String>> rows) throws IOException {

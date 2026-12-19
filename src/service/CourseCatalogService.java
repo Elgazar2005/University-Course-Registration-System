@@ -97,6 +97,25 @@ public class CourseCatalogService {
         ));
     }
 
+    public void addPrerequisite(String courseId, String requiredId) throws IOException {
+        if (findCourseById(courseId) == null || findCourseById(requiredId) == null)
+            throw new IllegalArgumentException("Course not found.");
+        if (courseId.equals(requiredId) || dependsOn(requiredId, courseId, new ArrayList<String>()))
+            throw new IllegalArgumentException("Circular prerequisite is not allowed.");
+        if (getPrerequisites(courseId).contains(requiredId)) throw new IllegalArgumentException("Prerequisite already exists.");
+        prerequisiteFile.append(Arrays.asList(courseId, requiredId));
+    }
+
+    private boolean dependsOn(String courseId, String target, List<String> visited) throws IOException {
+        if (courseId.equals(target)) return true;
+        if (visited.contains(courseId)) return false;
+        visited.add(courseId);
+        for (String required : getPrerequisites(courseId)) {
+            if (dependsOn(required, target, visited)) return true;
+        }
+        return false;
+    }
+
     public List<String> getPrerequisites(String courseId)
             throws IOException {
 
